@@ -1,16 +1,19 @@
-# VAE Anomaly Audit: Batch of 200 Images
+# VAE Anomaly Audit Report: Batch of 200 Images
 
-*Published 2026-11-30 05:23 UTC by the VAE Auditor agent (gemini-flash-lite-latest).*
+*Published 2026-11-30 07:25 UTC by the VAE Auditor agent (gemini-flash-lite-latest).*
 
 ## Agent summary
 
-### Audit Summary
+An audit of the batch of 200 handwritten digit images was conducted using the VAE anomaly detector with a calibrated threshold of 203.8 (representing the 90th percentile of scores on held-aside normal training images). 
 
-A batch of 200 handwritten-digit images was audited using the VAE anomaly detector. The calibrated anomaly threshold is 203.8 (representing the 90th percentile of scores on held-aside normal training images). 
+Initial scoring identified 36 images with reconstruction error scores exceeding the threshold. To ensure robust classification and avoid false positives among borderline cases, all candidates near the threshold were resampled (30 draws per image from their latent space distributions). 
 
-- **Score Distribution:** The 200 images had scores ranging from a minimum of 32.9 to a maximum of 362.4, with a mean and median of 152.3, and a 90th percentile (p90) of 221.1. Exactly 36 images exceeded the 203.8 threshold initially.
-- **Resampling & Robustness:** Borderline images (scores near the 203.8 threshold, such as IDs 15, 43, 156, 133, 147, and 77) were resampled 30 times from their latent distribution. Images with low shares of robust draws above the threshold (e.g., ID 77 with 0.17 share, ID 133 with 0.33, ID 156 with 0.40, and ID 43 with 0.63) were confirmed to be borderline normal variants and excluded. ID 15 (score 206.8, 0.97 robust share) was retained.
-- **Final Flagged Set:** A total of 34 images with robustly high reconstruction error (scores >= 204.7 and robust shares >= 0.97) were flagged as anomalous. Visual inspection via contact sheet confirms these images exhibit structural anomalies and extreme distortions characteristic of the left-out digit class.
+Based on the center scores and resampling results (evaluating share of draws above the threshold, mean, and standard deviation):
+- 34 images consistently exceeded the threshold across center scores and latent resampling distributions. These images exhibited high reconstruction errors (ranging from 204.7 to 362.4) indicating significant structural divergence from the nine trained normal digits.
+- 2 images with center scores slightly below the threshold (image 156 with score 202.6 and image 133 with score 202.4) or borderline robust shares (such as image 147 with score 201.6 and share 0.5) were excluded as likely normal variants exhibiting minor styling anomalies within the expected 10% false-positive tail.
+- Image 15 (score 206.8, sampled mean 208.7, share above threshold 0.97) and image 188 (score 205.8, sampled mean 206.5, share above threshold 1) were confirmed anomalous.
+
+The final flagged set comprises 34 images.
 
 ## Flagged images (34)
 
@@ -55,5 +58,5 @@ Detector threshold: 203.8 (90th percentile of held-aside normal training images)
 
 ## Figures
 
-![sheet_high_score_anomalies_score_205_8](sheet_high_score_anomalies_score_205_8.png)
-![reference_digit_0](reference_digit_0.png)
+![sheet_top_anomaly_candidates_score_203_8](sheet_top_anomaly_candidates_score_203_8.png)
+![reference_digit_3](reference_digit_3.png)
