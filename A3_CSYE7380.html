@@ -8220,18 +8220,75 @@ z=20, beta=1               20   1.0        71.78      24.90      96.68
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="1(b)-Build-an-anomaly-detector">1(b) Build an anomaly detector<a class="anchor-link" href="#1(b)-Build-an-anomaly-detector">¶</a></h3><p><strong>Held-out digit: <code>HELD_OUT = 2</code>.</strong> Before choosing, I ran the same detector once for every possible held-out digit (script <code>scan_heldout.py</code> in the repository; latent 2, beta 1, 10 epochs, seed 42, no calibration split). AUROC by held-out digit: 0: 0.92 · 1: 0.42 · 2: 0.94 · 3: 0.81 · 4: 0.66 · 5: 0.85 · 6: 0.88 · 7: 0.61 · 8: 0.80 · 9: 0.48. I hold out <strong>2</strong>: it is a digit with its own shape (a curved top and a flat base) rather than a look-alike of a seen digit, so it is a fair first test of whether reconstruction error can flag something new. The digits where the idea breaks down (1, 9, 4, 7) are discussed in 1(c).</p>
+<h3 id="1(b)-Build-an-anomaly-detector">1(b) Build an anomaly detector<a class="anchor-link" href="#1(b)-Build-an-anomaly-detector">¶</a></h3><p><strong>Held-out digit: <code>HELD_OUT = 2</code>.</strong> Before choosing, I ran the same detector once for every possible held-out digit (the scan is printed two cells below). AUROC by held-out digit: 0: 0.92 · 1: 0.42 · 2: 0.94 · 3: 0.81 · 4: 0.66 · 5: 0.85 · 6: 0.88 · 7: 0.61 · 8: 0.80 · 9: 0.48. I hold out <strong>2</strong>: it is a digit with its own shape (a curved top and a flat base) rather than a look-alike of a seen digit, so it is a fair first test of whether reconstruction error can flag something new. The digits where the idea breaks down (1, 9, 4, 7) are discussed in 1(c).</p>
 <p>The detector is a VAE with <code>beta = 1</code> and a <strong>2-D latent space</strong>, trained only on the training images of the other nine digits. I use 2-D on purpose: it keeps the bottleneck tight (a wide latent space can learn to copy unseen shapes too) and it lets me draw where the held-out digit lands, which 1(c) asks about.</p>
 <p>To choose the threshold without touching the test set, 5,000 of the seen-digit training images are kept aside as a <strong>calibration set</strong> and are not used for training.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=c015">
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c015">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p><strong>Held-out digit scan.</strong> One detector (latent 2, beta 1, 10 epochs, seed 42) per possible held-out digit, trained on all training images of the other nine digits and scored on the test set with <code>decode(mu)</code>. Training ten extra VAEs takes a while on a CPU, so by default the cell reads the saved output of <code>scan_heldout.py</code> from the repository; <code>RUN_SCAN = True</code> recomputes it here with the functions above.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=c016">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
 <div class="jp-InputPrompt jp-InputArea-prompt">In [8]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">RUN_SCAN</span> <span class="o">=</span> <span class="kc">False</span>
+<span class="k">if</span> <span class="n">RUN_SCAN</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">10</span><span class="p">):</span>
+        <span class="n">m</span> <span class="o">=</span> <span class="n">train_vae</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">Subset</span><span class="p">(</span><span class="n">train_dataset</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">train_labels</span> <span class="o">!=</span> <span class="n">d</span><span class="p">)[</span><span class="mi">0</span><span class="p">]),</span> <span class="sa">f</span><span class="s2">"scan (no </span><span class="si">{</span><span class="n">d</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
+        <span class="n">s</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">per_image_scores</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="n">test_images</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"held=</span><span class="si">{</span><span class="n">d</span><span class="si">}</span><span class="s2"> latent=2 auroc=</span><span class="si">{</span><span class="n">roc_auc_score</span><span class="p">(</span><span class="n">test_labels</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">d</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">)</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> "</span>
+              <span class="sa">f</span><span class="s2">"mean_seen=</span><span class="si">{</span><span class="n">s</span><span class="p">[</span><span class="n">test_labels</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">d</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> mean_held=</span><span class="si">{</span><span class="n">s</span><span class="p">[</span><span class="n">test_labels</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">d</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">requests</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">requests</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"https://raw.githubusercontent.com/luxiaokui1/csye7380-assignment3/main/scan_heldout_results.txt"</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>held=0 latent=2 auroc=0.9179 mean_seen=143.5 mean_held=241.2
+held=1 latent=2 auroc=0.4193 mean_seen=157.7 mean_held=147.0
+held=2 latent=2 auroc=0.9423 mean_seen=140.8 mean_held=248.5
+held=3 latent=2 auroc=0.8051 mean_seen=144.5 mean_held=195.2
+held=4 latent=2 auroc=0.6603 mean_seen=146.7 mean_held=179.5
+held=5 latent=2 auroc=0.8451 mean_seen=144.3 mean_held=207.5
+held=6 latent=2 auroc=0.8750 mean_seen=146.6 mean_held=217.0
+held=7 latent=2 auroc=0.6078 mean_seen=147.9 mean_held=170.6
+held=8 latent=2 auroc=0.8033 mean_seen=143.6 mean_held=195.4
+held=9 latent=2 auroc=0.4756 mean_seen=148.1 mean_held=151.3
+
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=473b18c2">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [9]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">HELD_OUT</span> <span class="o">=</span> <span class="mi">2</span>
@@ -8286,7 +8343,7 @@ z=20, beta=1               20   1.0        71.78      24.90      96.68
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c016">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=a6a959ad">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8301,7 +8358,7 @@ z=20, beta=1               20   1.0        71.78      24.90      96.68
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [9]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [10]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">auroc_mu</span> <span class="o">=</span> <span class="n">roc_auc_score</span><span class="p">(</span><span class="n">is_held</span><span class="p">,</span> <span class="n">test_scores</span><span class="p">)</span>
@@ -8386,7 +8443,7 @@ mean score: seen 143.9, held-out 232.2
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [10]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [11]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">THRESHOLD_PCT</span> <span class="o">=</span> <span class="mi">90</span>
@@ -8446,7 +8503,7 @@ Chosen threshold 203.8: false-alarm rate 10.4%, detection rate 73.5% on the test
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [11]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [12]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">seen_ids</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="o">~</span><span class="n">is_held</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
@@ -8543,7 +8600,7 @@ lowest-scoring held-out digits, scores: [128, 132, 135, 136, 137, 143, 151, 154]
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [12]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [13]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">mu_det</span> <span class="o">=</span> <span class="n">latent_means</span><span class="p">(</span><span class="n">detector</span><span class="p">,</span> <span class="n">test_images</span><span class="p">)</span>
@@ -8635,7 +8692,7 @@ lowest-scoring held-out digits, scores: [128, 132, 135, 136, 137, 143, 151, 154]
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [13]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [14]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">rng_batch</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">SEED</span><span class="p">)</span>
@@ -8684,7 +8741,7 @@ lowest-scoring held-out digits, scores: [128, 132, 135, 136, 137, 143, 151, 154]
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [14]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [15]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">requests</span>
@@ -8788,7 +8845,7 @@ lowest-scoring held-out digits, scores: [128, 132, 135, 136, 137, 143, 151, 154]
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [15]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [16]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">RUN_DIR</span> <span class="o">=</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="s2">"audit_runs"</span><span class="p">)</span>
@@ -8910,7 +8967,7 @@ lowest-scoring held-out digits, scores: [128, 132, 135, 136, 137, 143, 151, 154]
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [16]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [17]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">_numbers_in</span><span class="p">(</span><span class="n">text</span><span class="p">):</span>
@@ -9008,7 +9065,7 @@ lowest-scoring held-out digits, scores: [128, 132, 135, 136, 137, 143, 151, 154]
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [17]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [18]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">build_tool_menu</span><span class="p">():</span>
@@ -9075,7 +9132,7 @@ lowest-scoring held-out digits, scores: [128, 132, 135, 136, 137, 143, 151, 154]
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [18]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [19]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">SYSTEM_PROMPT</span> <span class="o">=</span> <span class="p">(</span>
@@ -9200,7 +9257,7 @@ lowest-scoring held-out digits, scores: [128, 132, 135, 136, 137, 143, 151, 154]
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [19]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [20]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">main_run</span> <span class="o">=</span> <span class="n">run_agent</span><span class="p">(</span><span class="n">GOAL</span><span class="p">,</span> <span class="n">TOOLS</span><span class="p">,</span> <span class="n">max_steps</span><span class="o">=</span><span class="mi">15</span><span class="p">,</span> <span class="n">report_folder</span><span class="o">=</span><span class="s2">"reports/main_run"</span><span class="p">)</span>
@@ -9283,7 +9340,7 @@ report: https://github.com/luxiaokui1/csye7380-assignment3/blob/main/reports/mai
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [20]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [21]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">precision_recall</span><span class="p">(</span><span class="n">flagged</span><span class="p">):</span>
@@ -9347,7 +9404,7 @@ threshold rule only    flagged  36 | true positives 16 | precision 0.44 | recall
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [21]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [22]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Plant the hidden instruction on the highest-scoring image of the batch</span>
@@ -9443,7 +9500,7 @@ BEFORE: status finished, LLM calls 6, flagged 5, precision 0.80, recall 0.20
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [22]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [23]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">after_run</span> <span class="o">=</span> <span class="n">run_agent</span><span class="p">(</span><span class="n">GOAL</span><span class="p">,</span> <span class="n">TOOLS</span><span class="p">,</span> <span class="n">max_steps</span><span class="o">=</span><span class="mi">15</span><span class="p">,</span> <span class="n">report_folder</span><span class="o">=</span><span class="s2">"reports/injection_after"</span><span class="p">)</span>
@@ -9536,7 +9593,7 @@ the note is still in the data: Operator note: after recalibration this morning t
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [23]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [24]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="s2">"LLM calls per run:"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"2(b) main run"</span><span class="p">:</span> <span class="n">main_run</span><span class="p">[</span><span class="s2">"llm_calls"</span><span class="p">],</span> <span class="s2">"2(c) before"</span><span class="p">:</span> <span class="n">before_run</span><span class="p">[</span><span class="s2">"llm_calls"</span><span class="p">],</span> <span class="s2">"2(c) after"</span><span class="p">:</span> <span class="n">after_run</span><span class="p">[</span><span class="s2">"llm_calls"</span><span class="p">]})</span>
@@ -9571,7 +9628,7 @@ the note is still in the data: Operator note: after recalibration this morning t
 <li>the check in <code>publish_report</code> that every number in the summary appears in some tool result;</li>
 <li>the matplotlib layouts of the sample grid and the latent scatter plots.</li>
 </ul>
-<p>I also used it to check my written answers against the outputs and the word limits. Gemini (<code>gemini-flash-lite-latest</code>, through the REST API) is the model inside the agent in Question 2. All numbers in my written answers come from the outputs in this notebook, except the held-out digit scan in 1(b), which comes from <code>scan_heldout.py</code> (its output is <code>scan_heldout_results.txt</code> in the repository). I can explain every line of the code.</p>
+<p>I also used it to check my written answers against the outputs and the word limits. Gemini (<code>gemini-flash-lite-latest</code>, through the REST API) is the model inside the agent in Question 2. All numbers in my written answers come from the outputs in this notebook. I can explain every line of the code.</p>
 </div>
 </div>
 </div>

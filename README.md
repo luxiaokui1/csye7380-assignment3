@@ -3,7 +3,7 @@
 * `A3_CSYE7380.ipynb`: the notebook, with all outputs saved (Question 1 and Question 2).
 * `A3_CSYE7380.html`: HTML export of the notebook.
 * `reports/`: reports published to this repository by the VAE Auditor agent during the runs in Question 2 (`main_run`, `injection_before`, `injection_after`).
-* `scan_heldout.py`, `scan_heldout_results.txt`: the scan over all ten digits used to choose the held-out digit in 1(b).
+* `scan_heldout.py`, `scan_heldout_results.txt`: the scan over all ten digits used to choose the held-out digit in 1(b); the notebook prints this file (or recomputes it with `RUN_SCAN = True`).
 
 ## Running it
 
