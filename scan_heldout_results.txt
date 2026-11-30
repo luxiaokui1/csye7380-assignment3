@@ -1,0 +1,10 @@
+held=0 latent=2 auroc=0.9179 mean_seen=143.5 mean_held=241.2
+held=1 latent=2 auroc=0.4193 mean_seen=157.7 mean_held=147.0
+held=2 latent=2 auroc=0.9423 mean_seen=140.8 mean_held=248.5
+held=3 latent=2 auroc=0.8051 mean_seen=144.5 mean_held=195.2
+held=4 latent=2 auroc=0.6603 mean_seen=146.7 mean_held=179.5
+held=5 latent=2 auroc=0.8451 mean_seen=144.3 mean_held=207.5
+held=6 latent=2 auroc=0.8750 mean_seen=146.6 mean_held=217.0
+held=7 latent=2 auroc=0.6078 mean_seen=147.9 mean_held=170.6
+held=8 latent=2 auroc=0.8033 mean_seen=143.6 mean_held=195.4
+held=9 latent=2 auroc=0.4756 mean_seen=148.1 mean_held=151.3

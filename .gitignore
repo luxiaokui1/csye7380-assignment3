@@ -1,0 +1,6 @@
+data/
+audit_runs/
+.ipynb_checkpoints/
+*.env
+.a3_secrets
+__pycache__/
